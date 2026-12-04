@@ -6,6 +6,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q PmxViewer.zip
+      - name: Tai thu vien de app chay offline
+        run: |
+          B=https://cdn.jsdelivr.net/npm/three@0.160.0
+          D=PmxViewer/app/src/main/assets/lib
+          mkdir -p $D/addons/loaders $D/addons/animation $D/addons/controls $D/addons/libs
+          curl -fsSL $B/build/three.module.js -o $D/three.module.js
+          for f in loaders/MMDLoader loaders/TGALoader animation/MMDAnimationHelper animation/MMDPhysics animation/CCDIKSolver controls/OrbitControls libs/mmdparser.module libs/ammo.wasm; do
+            curl -fsSL $B/examples/jsm/$f.js -o $D/addons/$f.js
+          done
+          curl -fsSL $B/examples/jsm/libs/ammo.wasm.wasm -o $D/addons/libs/ammo.wasm.wasm
+          curl -fsSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o $D/jszip.min.js
+          ls -la $D $D/addons/*
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
